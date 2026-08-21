@@ -1,10 +1,12 @@
+import os
+
 import pytest
 from pymongo import MongoClient
 
 
 def _get_ids():
     """Get known IDs from the real database."""
-    client = MongoClient("mongodb://localhost:27017")
+    client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
     db = client.buddhist_dhammas
     fnt = db.lists.find_one({"slug": "four-noble-truths"})
     first_dhamma = db.dhammas.find_one(

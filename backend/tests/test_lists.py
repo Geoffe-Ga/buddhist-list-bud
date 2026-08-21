@@ -38,9 +38,11 @@ async def test_get_list_not_found(client):
 @pytest.mark.asyncio
 async def test_get_list_serializes_upstream(client):
     """Lists with upstream_from should serialize ref_ids as strings."""
+    import os
+
     from pymongo import MongoClient
 
-    mc = MongoClient("mongodb://localhost:27017")
+    mc = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
     db = mc.buddhist_dhammas
     lst = db.lists.find_one({"upstream_from": {"$ne": []}})
     list_id = str(lst["_id"])

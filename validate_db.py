@@ -29,7 +29,10 @@ import logging
 import os
 import sys
 
+from dotenv import load_dotenv
 from pymongo import MongoClient
+
+load_dotenv()  # MONGO_URI carries credentials; see .env.example
 
 logging.basicConfig(
     level=logging.INFO,

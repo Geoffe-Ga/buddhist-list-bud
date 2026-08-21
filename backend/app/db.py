@@ -1,6 +1,13 @@
 import os
 
+from dotenv import load_dotenv
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+
+# MONGO_URI now carries credentials, so it lives in .env rather than in a
+# shell export. Loading here keeps `uvicorn backend.app.main:app` working
+# with no extra setup. Real environment variables win over .env, so CI
+# (which has no .env) is unaffected.
+load_dotenv()
 
 _client: AsyncIOMotorClient | None = None  # type: ignore[type-arg]
 

@@ -26,3 +26,6 @@ pre-commit>=3.4.0
 
 # Type stubs
 types-PyYAML>=6.0.0
+
+# Compose-file parsing for the security regression test
+PyYAML>=6.0.0

@@ -11,28 +11,44 @@ Get the Buddhist Dhammas knowledge graph running in 5 minutes.
 ## Setup
 
 ```bash
-# 1. Check your environment
+# 1. Create your local secrets file and generate passwords
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(24))"   # run twice
+# Edit .env: set MONGO_ROOT_PASSWORD, MONGO_APP_PASSWORD, and the same app
+# password inside MONGO_URI. .env is gitignored — never commit it.
+
+# 2. Check your environment
 python check_setup.py
 
-# 2. Start MongoDB
+# 3. Start MongoDB (bound to 127.0.0.1 only, with auth enabled)
 docker compose up -d
 
-# 3. Install Python dependencies
+# 4. Create the database users (once per data volume)
+./scripts/mongo_init_auth.sh
+
+# 5. Install Python dependencies
 pip install -r requirements.txt
 
-# 4. (Optional) Generate essays — costs ~$0.50-1.00
+# 6. (Optional) Generate essays — costs ~$0.50-1.00
 export ANTHROPIC_API_KEY=sk-ant-your-key-here
 python generate_essays.py
 
-# 5. Seed the database
+# 7. Seed the database
 python seed_db.py
 
-# 6. Validate everything
+# 8. Validate everything
 python validate_db.py
 
-# 7. Explore!
+# 9. Explore!
 python query_examples.py
 ```
+
+> **Security note.** MongoDB is published on `127.0.0.1` only and runs with
+> `--auth`. Do not remove the `127.0.0.1:` prefix from `docker-compose.yml`:
+> without it Docker publishes the database on every network interface, and
+> `tests/test_docker_compose_security.py` will fail. The container also uses
+> `restart: "no"` so it does not come back on its own every time Docker
+> Desktop starts.
 
 ## What Each Script Does
 

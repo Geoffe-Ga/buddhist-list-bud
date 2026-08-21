@@ -14,11 +14,19 @@ Exit codes:
     1 = One or more checks failed (see output for details)
 """
 
+import contextlib
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+# python-dotenv is one of the dependencies this script checks for, so a
+# missing import must not crash the checker -- it is reported below.
+with contextlib.suppress(ImportError):
+    from dotenv import load_dotenv
+
+    load_dotenv()
 
 
 def check(name: str, condition: bool, fix: str = "") -> bool:
@@ -72,7 +80,17 @@ def main() -> None:
         "Docker Compose is included with Docker Desktop",
     )
 
-    # --- 4. MongoDB connectivity ---
+    # --- 4. Local secrets file ---
+    # docker compose interpolates the Mongo credentials from .env and refuses
+    # to start without them, so a missing .env is a hard failure, not a nit.
+    env_file = Path(__file__).parent / ".env"
+    all_ok &= check(
+        ".env file present",
+        env_file.exists(),
+        "Create it: cp .env.example .env  (then set the Mongo passwords)",
+    )
+
+    # --- 5. MongoDB connectivity ---
     mongo_ok = False
     try:
         from pymongo import MongoClient
@@ -92,12 +110,13 @@ def main() -> None:
         "Start MongoDB: docker compose up -d",
     )
 
-    # --- 5. Python dependencies ---
+    # --- 6. Python dependencies ---
     deps = {
         "pymongo": "pymongo",
         "openpyxl": "openpyxl",
         "pandas": "pandas",
         "anthropic": "anthropic",
+        "dotenv": "python-dotenv",
     }
     for import_name, pip_name in deps.items():
         try:
@@ -111,7 +130,7 @@ def main() -> None:
             f"pip install {pip_name}",
         )
 
-    # --- 6. Spreadsheet file ---
+    # --- 7. Spreadsheet file ---
     spreadsheet = Path(__file__).parent / "buddhist_list_bud_content_v1.xlsx"
     all_ok &= check(
         "Spreadsheet found",
@@ -119,7 +138,7 @@ def main() -> None:
         f"Expected at: {spreadsheet}",
     )
 
-    # --- 7. Data directory ---
+    # --- 8. Data directory ---
     data_dir = Path(__file__).parent / "data" / "essays"
     all_ok &= check(
         "Essays directory exists",
@@ -127,9 +146,11 @@ def main() -> None:
         f"Create it: mkdir -p {data_dir}",
     )
 
-    # --- 8. Anthropic API key (optional — only needed for essay generation) ---
+    # --- 9. Anthropic API key (optional — only needed for essay generation) ---
     api_key = os.getenv("ANTHROPIC_API_KEY", "")
-    has_key = api_key.startswith("sk-ant-")
+    # .env.example ships a placeholder that starts with the real prefix, so a
+    # prefix check alone would report a key that cannot work.
+    has_key = api_key.startswith("sk-ant-") and "your-key-here" not in api_key
     check(
         "ANTHROPIC_API_KEY set",
         has_key,
