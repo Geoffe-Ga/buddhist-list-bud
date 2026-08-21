@@ -89,6 +89,18 @@ pointed detect-secrets at this file, but it was never committed, so the
 hook errored out and the "no committed credentials" guard never ran. It
 now passes. Its single entry is the placeholder URI in `.env.example`.
 
+## Also fixed: a CVE that was blocking CI
+
+`pip-audit` failed on `pytest` 8.4.2 (PYSEC-2026-1845, fixed in 9.0.3),
+and `requirements.txt` capped pytest at `<9` — so the advisory could not
+be resolved without raising the ceiling. Upgraded rather than suppressed:
+`pytest>=9.0.3,<10`, and `pytest-asyncio>=1.4,<2` alongside it, because
+the 0.x line declares `pytest<9`.
+
+`pip check` reports no broken requirements, all 39 tests pass at 91.95%
+under pytest 9.1.1, and `pip-audit -r requirements.txt` is clean. This is
+unrelated to the Mongo exposure, but CI could not go green without it.
+
 ## Not fixed here
 
 `black`, `mypy`, `vulture`, `interrogate`, `bandit` and `tryceratops` fail
