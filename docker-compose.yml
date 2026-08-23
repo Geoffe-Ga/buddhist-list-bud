@@ -1,20 +1,41 @@
 # Docker Compose for Buddhist Dhammas MongoDB
-# Spins up a MongoDB 7.x instance on localhost:27017
-# Usage: docker compose up -d
-# To reset: docker compose down -v (deletes data volume)
+# Spins up a MongoDB 7.x instance reachable only from this machine.
+#
+# Setup:  cp .env.example .env  &&  edit .env  (generate a real password)
+# Usage:  docker compose up -d
+# Reset:  docker compose down -v   (deletes the data volume)
+#
+# Security notes -- see tests/test_docker_compose_security.py, which fails if
+# either of the following is undone:
+#
+#   * The published port is bound to 127.0.0.1. Without that prefix Docker
+#     publishes on 0.0.0.0, which on a laptop with the firewall off means an
+#     open, writable database on every network the machine joins.
+#   * mongod runs with --auth. MONGO_INITDB_ROOT_* alone is not sufficient:
+#     those variables are honoured only when the data directory is empty, so
+#     an existing volume would keep starting unauthenticated without the flag.
 
 services:
   mongodb:
     image: mongo:7
     container_name: buddhist-dhammas-mongo
+    # The 127.0.0.1 prefix is required -- do not remove. The app runs on the
+    # host (uvicorn, seed_db.py, tests), so the host port is needed; it just
+    # must not be published to the network.
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
+    # --bind_ip_all binds all *container* interfaces, which Docker's port
+    # publishing above already restricts to host loopback.
+    command: ["mongod", "--auth", "--bind_ip_all"]
     volumes:
       - mongo_data:/data/db
-    restart: unless-stopped
-    # No auth for local dev — add MONGO_INITDB_ROOT_USERNAME/PASSWORD for production
+    # A local dev database should not resurrect itself every time Docker
+    # Desktop starts on demand. Start it deliberately with `compose up`.
+    restart: "no"
     environment:
       MONGO_INITDB_DATABASE: buddhist_dhammas
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
 
 volumes:
   mongo_data:

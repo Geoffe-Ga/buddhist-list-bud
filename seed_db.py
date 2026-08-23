@@ -34,7 +34,10 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 from pymongo import MongoClient
+
+load_dotenv()  # MONGO_URI carries credentials; see .env.example
 
 # ---------------------------------------------------------------------------
 # Configuration

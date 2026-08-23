@@ -1,9 +1,11 @@
+import os
+
 import pytest
 from pymongo import MongoClient
 
 
 def _get_dhamma_id():
-    client = MongoClient("mongodb://localhost:27017")
+    client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017"))
     db = client.buddhist_dhammas
     d = db.dhammas.find_one({"slug": "right-concentration"})
     return str(d["_id"])

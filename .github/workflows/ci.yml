@@ -45,7 +45,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest pytest-cov pytest-asyncio ruff black isort mypy bandit pip-audit radon httpx
-          pip install pandas openpyxl pymongo
+          pip install pandas openpyxl pymongo pyyaml
 
       - name: Install frontend dependencies
         run: npm ci

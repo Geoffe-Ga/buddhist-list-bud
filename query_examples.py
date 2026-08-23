@@ -23,7 +23,10 @@ Usage:
 import argparse
 import os
 
+from dotenv import load_dotenv
 from pymongo import MongoClient
+
+load_dotenv()  # MONGO_URI carries credentials; see .env.example
 
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "buddhist_dhammas")
