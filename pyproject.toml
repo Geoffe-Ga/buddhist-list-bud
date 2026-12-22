@@ -70,6 +70,10 @@ testpaths = ["tests", "backend/tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+markers = [
+    "integration: integration tests (cross-component)",
+    "e2e: end-to-end tests (full system)",
+]
 
 [tool.coverage.run]
 source = ["buddhist_list_bud", "backend"]
