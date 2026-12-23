@@ -2,10 +2,10 @@
 # Testing
 pytest>=9.0.3
 pytest-cov>=4.1.0
-pytest-mock>=3.12.0
-pytest-asyncio>=1.4.0
-pytest-timeout>=2.1.0
-pytest-xdist>=3.3.0
+pytest-mock>=3.17.0
+pytest-asyncio>=1.5.0
+pytest-timeout>=2.4.0
+pytest-xdist>=3.9.0
 
 # Code quality
 ruff>=0.1.0
@@ -19,13 +19,13 @@ pip-audit>=2.6.0
 
 # Complexity analysis
 radon>=6.0.0
-xenon>=0.9.0
+xenon>=0.9.3
 
 # Pre-commit hooks
 pre-commit>=3.4.0
 
 # Type stubs
-types-PyYAML>=6.0.0
+types-PyYAML>=6.0.12.20261217
 
 # Compose-file parsing for the security regression test
-PyYAML>=6.0.0
+PyYAML>=6.0.5
